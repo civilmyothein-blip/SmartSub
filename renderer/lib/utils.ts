@@ -266,6 +266,7 @@ export const supportedLanguage = [
   // 最常用语言
   { name: '中文', value: 'zh' },
   { name: '英语', value: 'en' },
+  { name: 'မြန်မာ (Myanmar)', value: 'my', baidu: null },
   { name: '日语', value: 'ja', baidu: 'jp' },
   { name: '韩语', value: 'ko', baidu: 'kor' },
   { name: '法语', value: 'fr', baidu: 'fra' },
