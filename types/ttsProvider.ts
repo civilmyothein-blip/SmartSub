@@ -194,7 +194,7 @@ export const TTS_PROVIDER_TYPES: TtsProviderType[] = [
         type: 'text',
         required: true,
         defaultValue:
-          'zh-CN-XiaoxiaoNeural, zh-CN-YunxiNeural, zh-CN-YunyangNeural, zh-CN-XiaoyiNeural, en-US-AriaNeural, en-US-GuyNeural',
+          'my-MM-NilarNeural, my-MM-ThihaNeural, zh-CN-XiaoxiaoNeural, zh-CN-YunxiNeural, zh-CN-YunyangNeural, zh-CN-XiaoyiNeural, en-US-AriaNeural, en-US-GuyNeural',
         tips: 'ttsVoicesEdgeTips',
       },
       {
@@ -300,7 +300,7 @@ export const TTS_PROVIDER_TYPES: TtsProviderType[] = [
         type: 'text',
         required: true,
         defaultValue:
-          'zh-CN-XiaoxiaoNeural, zh-CN-YunxiNeural, zh-CN-YunyangNeural, zh-CN-XiaoyiNeural, en-US-AriaNeural, en-US-GuyNeural, en-US-JennyNeural',
+          'my-MM-NilarNeural, my-MM-ThihaNeural, zh-CN-XiaoxiaoNeural, zh-CN-YunxiNeural, zh-CN-YunyangNeural, zh-CN-XiaoyiNeural, en-US-AriaNeural, en-US-GuyNeural, en-US-JennyNeural',
         tips: 'ttsVoicesAzureTips',
       },
       {
