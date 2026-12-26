@@ -219,8 +219,8 @@ function throttle(func, limit) {
 // 删除 processFile 函数
 
 export const defaultUserConfig = {
-  sourceLanguage: 'en',
-  targetLanguage: 'zh',
+  sourceLanguage: 'zh',
+  targetLanguage: 'my',
   customTargetSrtFileName: '${fileName}.${targetLanguage}',
   customSourceSrtFileName: '${fileName}.${sourceLanguage}',
   // 逐任务引擎：任务携带引擎，后端按此解析执行（缺省 builtin，任务页默认逻辑会按"上次使用"细化）
