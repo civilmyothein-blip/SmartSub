@@ -153,7 +153,11 @@ export class TtsModelDownloader {
     let lastError: unknown = null;
     for (const src of getTtsSourceOrder(source)) {
       try {
-        await this.downloadFromArchive(spec, src);
+        if (spec.directFiles?.length) {
+          await this.downloadDirectFiles(spec);
+        } else {
+          await this.downloadFromArchive(spec, src);
+        }
         if (!isTtsModelInstalled(id)) {
           throw new Error(
             `download finished but required files missing for ${id}: ${spec.requiredFiles.join(', ')}`,
@@ -189,6 +193,25 @@ export class TtsModelDownloader {
     this.sendFinal(key, 0);
     this.currentKey = null;
     throw lastError instanceof Error ? lastError : new Error(String(lastError));
+  }
+
+
+  /** Direct-file models (HuggingFace): download each file into the model dir. */
+  private async downloadDirectFiles(spec: TtsModelSpec): Promise<void> {
+    const destDir = getTtsModelDir(spec.id);
+    for (const file of spec.directFiles ?? []) {
+      const dest = path.join(destDir, file.name);
+      if (fs.existsSync(dest)) continue;
+      this.update({ status: 'downloading', downloaded: 0, total: 0, progress: 0 });
+      const tmp = `${dest}.part`;
+      try {
+        if (fs.existsSync(tmp)) fs.rmSync(tmp, { force: true });
+        await this.downloadArchive(file.url, tmp);
+        fs.renameSync(tmp, dest);
+      } finally {
+        if (fs.existsSync(tmp)) fs.rmSync(tmp, { force: true });
+      }
+    }
   }
 
   /** 整包源：下载 tar.bz2 → 解包到模型目录（独立进程 system tar，失败回退 decompress）。 */

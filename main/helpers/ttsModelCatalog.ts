@@ -21,7 +21,8 @@ export function getTtsModelsRoot(): string {
 export type TtsModelId =
   | 'kokoro-multi-lang-v1_1'
   | 'vits-zh-aishell3'
-  | 'zipvoice-distill-zh-en';
+  | 'zipvoice-distill-zh-en'
+  | 'vits-mms-mya';
 
 export const TTS_DEFAULT_MODEL_ID: TtsModelId = 'kokoro-multi-lang-v1_1';
 
@@ -47,7 +48,7 @@ export interface TtsVoice {
   label: string;
   /** 英文展示名。 */
   labelEn: string;
-  lang: 'zh' | 'en';
+  lang: 'zh' | 'en' | 'my';
   gender: 'f' | 'm';
 }
 
@@ -75,6 +76,8 @@ export interface TtsModelSpec {
   archiveInnerDir: string;
   /** 整包之外需单独下载的工件（随下载流程一并获取，计入安装判定）。 */
   extraFiles?: TtsModelExtraFile[];
+  /** Direct single-file downloads (e.g. HuggingFace) instead of a GitHub tar.bz2 archive. */
+  directFiles?: { name: string; url: string }[];
   /** 判定「已安装」必须存在的关键文件（相对 dirName）。 */
   requiredFiles: string[];
   /** 输出采样率（展示/预估用）。 */
@@ -261,6 +264,47 @@ export const TTS_MODELS: Record<TtsModelId, TtsModelSpec> = {
       tokens: path.join(dir, 'tokens.txt'),
       dataDir: path.join(dir, 'espeak-ng-data'),
       lexicon: path.join(dir, 'lexicon.txt'),
+      numThreads,
+    }),
+  },
+  'vits-mms-mya': {
+    id: 'vits-mms-mya',
+    dirName: 'vits-mms-mya',
+    displayName: 'Myanmar MMS မြန်မာအသံ',
+    languages: ['my'],
+    approxInstallBytes: 114_000_000,
+    releasePath: TTS_RELEASE_PATH,
+    archiveName: 'vits-mms-mya.tar.bz2',
+    archiveInnerDir: 'vits-mms-mya',
+    // Facebook MMS-TTS Burmese (mya) converted for sherpa-onnx; no GitHub
+    // tts-models archive exists for mya, so download files from HuggingFace.
+    directFiles: [
+      {
+        name: 'model.onnx',
+        url: 'https://huggingface.co/willwade/mms-tts-multilingual-models-onnx/resolve/main/mya/model.onnx',
+      },
+      {
+        name: 'tokens.txt',
+        url: 'https://huggingface.co/willwade/mms-tts-multilingual-models-onnx/resolve/main/mya/tokens.txt',
+      },
+    ],
+    requiredFiles: ['model.onnx', 'tokens.txt'],
+    sampleRate: 16000,
+    defaultVoiceId: '0',
+    voices: [
+      {
+        id: '0',
+        sid: 0,
+        label: 'မြန်မာအသံ MMS',
+        labelEn: 'Myanmar MMS',
+        lang: 'my',
+        gender: 'f',
+      },
+    ],
+    buildModelRequest: (dir, numThreads = 2) => ({
+      modelType: 'vits',
+      model: path.join(dir, 'model.onnx'),
+      tokens: path.join(dir, 'tokens.txt'),
       numThreads,
     }),
   },
