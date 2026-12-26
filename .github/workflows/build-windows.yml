@@ -1,0 +1,50 @@
+name: Build MHM Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-2022
+    env:
+      ELECTRON_BUILDER_HTTP_TIMEOUT: 6000000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.14.0
+      - name: Prepare whisper addon
+        shell: bash
+        run: node scripts/fetch-whisper-addon.mjs --arch=x64
+      - name: Inject build info
+        shell: bash
+        run: |
+          export BUILD_PLATFORM=win32
+          export BUILD_ARCH=x64
+          node scripts/inject-build-info.js
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+      - name: Compile
+        run: yarn build
+      - name: Prepare sherpa native libs
+        shell: bash
+        run: yarn sherpa:fetch
+      - name: Build Windows installer
+        shell: bash
+        run: |
+          export BUILD_PLATFORM=win32
+          export BUILD_ARCH=x64
+          yarn run electron-builder --win --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MHM-Windows-installer
+          path: dist/*.exe
+          if-no-files-found: error
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-mhm-windows
+          name: MHM v1.0.0 (Windows)
+          files: dist/*.exe
